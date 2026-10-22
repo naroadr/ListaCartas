@@ -20,10 +20,10 @@ h1 {
     letter-spacing: 2px;
     font-weight: 900;
     text-shadow: -3px -3px 0 #3b4cca,  
-                  3px -3px 0 #3b4cca,
-                 -3px  3px 0 #3b4cca,
-                  3px  3px 0 #3b4cca,
-                  5px  5px 0px rgba(0,0,0,0.6);
+                 3px -3px 0 #3b4cca,
+                -3px  3px 0 #3b4cca,
+                 3px  3px 0 #3b4cca,
+                 5px  5px 0px rgba(0,0,0,0.6);
 }
 
 p {
@@ -34,7 +34,7 @@ p {
 }
 
 /* ===================
-   ESTILO POKEBBALL 
+   ESTILO POKEBALL 
    =================== */
 .formulario-contenedor {
     max-width: 500px;
@@ -110,9 +110,9 @@ p {
     color: #ffcb05 !important;
     font-size: 1.4rem;
     text-shadow: -2px -2px 0 #3b4cca,  
-                  2px -2px 0 #3b4cca,
-                 -2px  2px 0 #3b4cca,
-                  2px  2px 0 #3b4cca;
+                 2px -2px 0 #3b4cca,
+                -2px  2px 0 #3b4cca,
+                 2px  2px 0 #3b4cca;
     font-weight: bold;
 }
 
@@ -140,7 +140,7 @@ p {
     box-sizing: border-box;
     transition: all 0.3s ease;
     box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
-    width: 85% !important;     
+    width: 85% !important;    
     margin: 0 auto !important; 
 }
 
@@ -297,10 +297,9 @@ p {
     transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s, box-shadow 0.3s;
     text-align: center;
     position: relative;
-    overflow: hidden; /* Clave para recortar el destello holográfico */
+    overflow: hidden;
 }
 
-/* Destello interactivo holográfico */
 .carta-contenedor::after {
     content: "";
     position: absolute;
@@ -337,12 +336,6 @@ p {
 @keyframes brilloHolo {
     0% { transform: translate(0, 0) rotate(0deg); }
     100% { transform: translate(25%, 25%) rotate(8deg); }
-}
-
-.carta-contenedor:hover {
-    transform: translateY(-8px) scale(1.03);
-    border-color: #ffcb05;
-    box-shadow: 0 15px 30px rgba(255, 203, 5, 0.25);
 }
 
 .carta-img {
@@ -633,12 +626,10 @@ p {
     color: #fff;
     font-family: sans-serif;
 }
-/* ==========================================================================
-   6. CONTENEDOR ESTRUCTURAL DEL BINDER Y ANIMACIONES 3D DE PÁGINAS
-   ========================================================================== */
+
 #grid-binder {
     position: relative;
-    perspective: 1600px; /* Habilita el entorno tridimensional */
+    perspective: 1600px;
     display: flex;
     justify-content: center;
     gap: 25px;
@@ -652,18 +643,10 @@ p {
     box-shadow: 0 10px 40px rgba(0,0,0,0.6);
 }
 
-/* Páginas del libro internas */
 #grid-binder > div {
-    backface-visibility: hidden; /* Oculta la cara trasera al rotar */
+    backface-visibility: hidden;
     transform-style: preserve-3d;
     transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease;
-}
-
-
-
-/* Huecos del álbum */
-.hueco-binder {
-    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .hueco-binder-vacio-edicion {
@@ -676,13 +659,6 @@ p {
     background-color: #111 !important;
 }
 
-.hueco-binder.drag-over {
-    background: rgba(255, 203, 5, 0.15) !important;
-    border-color: #ffcb05 !important;
-    transform: scale(1.02);
-}
-
-/* Números de guía minimalistas */
 .hueco-binder span {
     color: #2a2a2a;
     font-weight: bold;
@@ -691,35 +667,175 @@ p {
     user-select: none;
 }
 
-/* Paginación y textos de control */
-.paginacion-binder {
-    text-align: center;
-    margin-top: 20px;
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    align-items: center;
+/* ==========================================================================
+   ESTILOS DE MODO CLARO (LIGHT-MODE)
+   ========================================================================== */
+body.light-mode {
+    background-color: #f4f4f4;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+    color: #121212;
 }
 
-.btn-pag-nav {
-    padding: 8px 16px;
+body.light-mode p {
+    color: #555555;
+}
+
+body.light-mode #formulario-carta input, 
+body.light-mode #form-set-select {
+    background-color: #ffffff !important;
+    border: 2px solid #cccccc !important;
+    color: #121212 !important;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+}
+
+body.light-mode #formulario-carta input::placeholder {
+    color: #999999;
+}
+
+body.light-mode .super-contenedor {
+    background-color: #ffffff;
+    border-color: #dddddd;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+}
+
+body.light-mode .carta-contenedor {
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    border-color: #cccccc;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+/* Estilo claro para "¿La tengo?" */
+body.light-mode .checkbox-contenedor,
+body.light-mode .checkbox-contenedor span {
+    color: #1b4991 !important; 
+    font-weight: bold !important;
+}
+
+/* Estilo claro consolidado para la información y número de la Pokédex */
+body.light-mode .carta-info {
+    color: #333333 !important; 
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+}
+
+body.light-mode .carta-info strong {
+    color: #121212 !important;
+}
+
+body.light-mode .btn-editar, 
+body.light-mode .btn-eliminar {
+    background-color: #e0e0e0;
+    color: #333333;
+    border-color: #cccccc;
+}
+
+body.light-mode .carta-obtenida {
+    border: 3px solid #2ecc71 !important;
+    background: linear-gradient(145deg, #e8f8f5, #d4efdf);
+}
+
+body.light-mode .libro-binder-contenedor,
+body.light-mode #grid-binder {
+    background: #ffffff;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+}
+
+body.light-mode .modo-edicion .hueco-binder-vacio,
+body.light-mode .hueco-binder-vacio-edicion {
+    border: 2px dashed #cccccc !important;
+    background-color: #f9f9f9 !important;
+}
+
+body.light-mode .modo-vista .hueco-binder-vacio,
+body.light-mode .hueco-binder-vacio-vista {
+    border: 1px solid #eeeeee !important;
+    background-color: #ffffff !important;
+}
+
+body.light-mode .hueco-numero-guia,
+body.light-mode .hueco-binder span {
+    color: #cccccc;
+}
+
+body.light-mode .info-pag-texto {
+    color: #121212;
+}
+
+body.light-mode .btn-pag-nav {
+    background: #ffffff;
+    color: #222222;
+    border: 2px solid #cccccc;
+}
+
+/* ==========================================================================
+   BOTÓN DE MODO CLARO / OSCURO (FLOTANTE)
+   ========================================================================== */
+#btn-modo {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: linear-gradient(to bottom, #ffcb05, #c79a00) !important;
+    color: #222222 !important;
+    border: 3px solid #222222 !important;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: bold;
     cursor: pointer;
-    font-weight: bold;
-    border-radius: 6px;
-    border: 2px solid #222;
-    background: #fff;
-    color: #222;
-    transition: all 0.2s;
+    box-shadow: 0 5px 0px #856700, 0 8px 15px rgba(0,0,0,0.3);
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 }
 
-.btn-pag-nav:hover {
-    background: #ffcb05;
-    border-color: #3b4cca;
+#btn-modo:hover {
+    background: linear-gradient(to bottom, #ffe135, #ffcb05) !important;
+    box-shadow: 0 5px 0px #a68100, 0 8px 20px rgba(255, 203, 5, 0.4);
+    transform: translateY(-2px);
 }
 
-.info-pag-texto {
-    font-weight: bold;
-    font-size: 1.2rem;
-    color: #fff;
-    font-family: sans-serif;
+#btn-modo:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0px #856700;
+}
+
+body.light-mode #btn-modo {
+    background: linear-gradient(to bottom, #3b4cca, #2a359c) !important;
+    color: #ffffff !important;
+    border: 3px solid #1a1a1a !important;
+    box-shadow: 0 5px 0px #1a2570, 0 8px 15px rgba(0,0,0,0.2);
+}
+
+body.light-mode #btn-modo:hover {
+    background: linear-gradient(to bottom, #4d5ef4, #3b4cca) !important;
+    box-shadow: 0 5px 0px #151d54, 0 8px 20px rgba(59, 76, 202, 0.4);
+}
+
+body.light-mode #btn-modo:active {
+    box-shadow: 0 2px 0px #151d54;
+}
+
+.icono-modo {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+body.light-mode .carta-info,
+body.light-mode .carta-info * {
+    color: #222222 !important;
+}
+
+body.light-mode .carta-info strong {
+    color: #000000 !important;
+}
+body.light-mode .checkbox-contenedor,
+body.light-mode .checkbox-contenedor * {
+    color: #1b4991 !important;
 }

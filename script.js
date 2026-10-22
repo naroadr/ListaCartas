@@ -589,6 +589,25 @@ function actualizarEstilosBotonesModo() {
         if(btnModoEdicion) { btnModoEdicion.style.backgroundColor = "#ddd"; btnModoEdicion.style.color = "#333"; }
     }
 }
+const btnModo = document.getElementById('btn-modo');
+const imgModo = document.getElementById('img-modo');
+const textoModo = document.getElementById('texto-modo');
+
+if (btnModo) {
+    btnModo.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        
+        const esModoClaro = document.body.classList.contains('light-mode');
+        
+        if (esModoClaro) {
+            imgModo.src = 'luna.png';
+            textoModo.textContent = 'Modo Oscuro';
+        } else {
+            imgModo.src = 'sol.png';
+            textoModo.textContent = 'Modo Claro';
+        }
+    });
+}
 
 // Inicialización automática de la app al cargar el script
 cargarWishlist();
