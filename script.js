@@ -184,89 +184,81 @@ function htmlVisual(c) {
     return `<span class="ph"><b>${esc(c.nombre)}</b><i>Nº ${esc(c.numero)}</i></span>` +
         (c.imagen ? `<img class="img-carta" src="${esc(c.imagen)}" alt="" loading="lazy" draggable="false">` : '');
 }
+
 // ==========================================
 // BUSCADOR DE CARTAS (API pokemontcg.io)
 // ==========================================
-const inputBuscador = document.getElementById('buscador-api');
-const cajaResultados = document.getElementById('resultados-api');
+const inputApi = $('#buscador-api');
+const cajaApi = $('#resultados-api');
 let resultadosApi = [];
-let temporizadorBusqueda;
+let timerApi;
+let busquedaApiN = 0;
 
-if (inputBuscador) {
-    inputBuscador.addEventListener('input', () => {
-        clearTimeout(temporizadorBusqueda);
-        const texto = inputBuscador.value.trim();
-        if (texto.length < 3) {
-            cajaResultados.innerHTML = '';
-            return;
-        }
-        // Espera 400ms tras dejar de escribir para no saturar la API
-        temporizadorBusqueda = setTimeout(() => buscarCartasApi(texto), 400);
-    });
-}
+inputApi.addEventListener('input', () => {
+    clearTimeout(timerApi);
+    const texto = inputApi.value.trim();
+    if (texto.length < 3) { cajaApi.innerHTML = ''; return; }
+    // Espera 400ms tras dejar de escribir para no saturar la API
+    timerApi = setTimeout(() => buscarCartasApi(texto), 400);
+});
 
 async function buscarCartasApi(texto) {
-    cajaResultados.innerHTML = '<p class="api-mensaje">Buscando...</p>';
+    const n = ++busquedaApiN;
+    cajaApi.innerHTML = '<p class="api-mensaje">Buscando…</p>';
     try {
-        const q = encodeURIComponent(`name:"${texto}*"`);
+        const q = encodeURIComponent(`name:"${texto.replace(/"/g, '')}*"`);
         const url = `https://api.pokemontcg.io/v2/cards?q=${q}&pageSize=24&orderBy=-set.releaseDate&select=id,name,number,set,images`;
-        const respuesta = await fetch(url);
-        if (!respuesta.ok) throw new Error('Error ' + respuesta.status);
-        const json = await respuesta.json();
-        resultadosApi = json.data;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const json = await resp.json();
+        if (n !== busquedaApiN) return; // llegó una búsqueda más nueva
+        resultadosApi = json.data || [];
         pintarResultadosApi();
-    } catch (error) {
-        cajaResultados.innerHTML = '<p class="api-mensaje">No se pudo conectar con la API. Inténtalo de nuevo o añade la carta a mano.</p>';
+    } catch (_) {
+        if (n !== busquedaApiN) return;
+        cajaApi.innerHTML = '<p class="api-mensaje">No se pudo conectar con la API. Inténtalo de nuevo o añade la carta a mano.</p>';
     }
+}
+
+function datosDesdeApi(c) {
+    const crudo = String(c.number);
+    const soloDigitos = /^\d+$/.test(crudo);
+    return {
+        nombre: c.name,
+        set: c.set.name,
+        numero: parseInt(crudo.replace(/\D/g, ''), 10) || 0,
+        imagen: urlSegura(c.images?.large || c.images?.small),
+        // Si el número es tipo "TG05", se guarda entero en la nota para no confundirla con otra
+        nota: soloDigitos ? '' : crudo
+    };
 }
 
 function pintarResultadosApi() {
-    if (resultadosApi.length === 0) {
-        cajaResultados.innerHTML = '<p class="api-mensaje">Sin resultados.</p>';
-        return;
-    }
-    cajaResultados.innerHTML = resultadosApi.map((c, i) => `
+    if (!resultadosApi.length) { cajaApi.innerHTML = '<p class="api-mensaje">Sin resultados.</p>'; return; }
+    cajaApi.innerHTML = resultadosApi.map((c, i) => {
+        const ya = existeDuplicado(datosDesdeApi(c), null);
+        return `
         <div class="resultado-api">
-            <img src="${c.images.small}" alt="${c.name}" loading="lazy">
-            <strong>${c.name}</strong>
-            <span>${c.set.name} · Nº ${c.number}</span>
-            <button type="button" onclick="anadirDesdeApi(${i}, this)">➕ Añadir</button>
-        </div>
-    `).join('');
+            <img src="${esc(c.images?.small)}" alt="${esc(c.name)}" loading="lazy">
+            <strong>${esc(c.name)}</strong>
+            <span>${esc(c.set.name)} · Nº ${esc(c.number)}</span>
+            <button type="button" data-api-i="${i}" ${ya ? 'disabled' : ''}>${ya ? '✔ En tu lista' : '➕ Añadir'}</button>
+        </div>`;
+    }).join('');
 }
 
-window.anadirDesdeApi = function(indice, boton) {
-    const c = resultadosApi[indice];
-    // Algunas cartas tienen números tipo "TG05" o "SWSH001": nos quedamos con los dígitos
-    const numero = parseInt(String(c.number).replace(/\D/g, '')) || 0;
-
-    const datosCarta = {
-        nombre: c.name,
-        imagen: c.images.large,
-        set: c.set.name,
-        numero: numero,
-        obtenida: false
-    };
-
-    const duplicada = misCartasDeseadas.some(x =>
-        x.nombre.toLowerCase() === datosCarta.nombre.toLowerCase() &&
-        x.numero === datosCarta.numero &&
-        x.set.toLowerCase() === datosCarta.set.toLowerCase()
-    );
-
-    if (duplicada) {
-        boton.textContent = 'Ya la tienes en la lista';
-        boton.disabled = true;
-        return;
-    }
-
-    misCartasDeseadas.push(datosCarta);
-    guardarEnMemoria();
-    cargarWishlist();
-    actualizarDesplegableSets();
-    boton.textContent = '✔ Añadida';
+cajaApi.addEventListener('click', e => {
+    const boton = e.target.closest('button[data-api-i]');
+    if (!boton) return;
+    const c = resultadosApi[Number(boton.dataset.apiI)];
+    if (!c) return;
+    const datos = datosDesdeApi(c);
+    if (existeDuplicado(datos, null)) { boton.disabled = true; boton.textContent = '✔ En tu lista'; return; }
+    mutar(() => estado.cartas.push({ id: uid(), ...datos, obtenida: false }));
     boton.disabled = true;
-};
+    boton.textContent = '✔ Añadida';
+    avisar(`Añadida: ${datos.nombre}`, 'ok');
+});
 
 function paginaDe(clave) { return parseInt(clave, 10); }
 
@@ -913,10 +905,10 @@ document.addEventListener('change', e => {
     else if (t === el.selHuecos) cambiarHuecos(Number(t.value));
 });
 
-let temporizadorBusqueda;
+let temporizadorFiltro;
 el.fTexto.addEventListener('input', () => {
-    clearTimeout(temporizadorBusqueda);
-    temporizadorBusqueda = setTimeout(() => { filtros.texto = el.fTexto.value; renderColeccion(); }, 120);
+    clearTimeout(temporizadorFiltro);
+    temporizadorFiltro = setTimeout(() => { filtros.texto = el.fTexto.value; renderColeccion(); }, 120);
 });
 
 $('#form-ir').addEventListener('submit', e => { e.preventDefault(); irAPagina(Number(el.irPag.value)); });

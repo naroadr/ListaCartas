@@ -20,38 +20,20 @@
         </button>
     </header>
 
-
-    <div class="formulario-contenedor">
-        <div class="buscador-api">
-            <input type="text" id="buscador-api" placeholder="Busca una carta (Ej: Charizard, Pikachu V...)">
-            <div id="resultados-api"></div>
-        </div>
-        <h2>Añadir una nueva carta</h2>
-        <form id="formulario-carta">
-            <input type="text" id="form-nombre" placeholder="Nombre del Pokémon (Ej: Pikachu)" required>
-            <input type="url" id="form-imagen" placeholder="Link de la imagen (.png o .jpg)" required>
-            
-            <select id="form-set-select" required></select>
-            
-            <input type="text" id="form-set-nuevo" placeholder="Escribe el nombre del nuevo Set" class="input-set-nuevo">
-            
-            <input type="number" id="form-numero" placeholder="Número de carta (Ej: 25)" required>
-            <button type="submit" id="btn-submit">Agregar a la Lista</button>
-        </form>
-    </div>
-    
-    <div class="controles-lista-global">
-        <button type="button" id="btn-exportar" class="btn-lista-gestion btn-exportar">Guardar Lista (Exportar)</button>
-        <button type="button" id="btn-importar" class="btn-lista-gestion btn-importar">Cargar Lista (Importar)</button>
-        <button id="btn-limpiar" class="btn-poke-secundario">Limpiar Lista</button>
-    </div>
-
     <main>
         <section id="resumen" class="resumen" aria-label="Resumen de tu colección"></section>
 
-
         <section class="pokeball-form" aria-labelledby="titulo-form">
             <div class="form-cab"><h2 id="titulo-form">Añadir una nueva carta</h2></div>
+
+            <div class="buscador-api">
+                <label class="campo">Buscar en la base de datos de cartas
+                    <input type="search" id="buscador-api" placeholder="Ej: Charizard, Pikachu V…" autocomplete="off">
+                </label>
+                <div id="resultados-api" aria-live="polite"></div>
+                <p class="suave buscador-ayuda">¿No aparece? Rellena el formulario de abajo a mano.</p>
+            </div>
+
             <form id="formulario-carta" class="form-cuerpo" autocomplete="off">
                 <label class="campo">Nombre
                     <input type="text" id="form-nombre" placeholder="Ej: Pikachu" required>
