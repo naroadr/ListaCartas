@@ -1,14 +1,25 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Card Wishlist de Pokémon TCG</title>
+    <meta name="color-scheme" content="dark light">
+    <title>Mi CardList de Pokémon</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
+    <a class="saltar" href="#coleccion">Saltar a la colección</a>
 
-    <h1>Mi CardList de Pokémon</h1>
+    <header class="cabecera">
+        <h1>Mi CardList de Pokémon</h1>
+        <button id="btn-tema" class="btn-icono btn-tema" type="button" data-accion="tema"
+                aria-label="Cambiar entre modo claro y oscuro" title="Cambiar tema">
+            <svg class="ico-sol" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="ico-luna" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+    </header>
+
 
     <div class="formulario-contenedor">
         <div class="buscador-api">
@@ -35,28 +46,160 @@
         <button id="btn-limpiar" class="btn-poke-secundario">Limpiar Lista</button>
     </div>
 
-    <div id="wishlist"></div>
+    <main>
+        <section id="resumen" class="resumen" aria-label="Resumen de tu colección"></section>
 
-    <div class="super-contenedor" id="seccion-binder">
-        <h2 class="gran-titulo titulo-binder">Binder de Cartas</h2>
-        
-        <div id="control-modos-dinamico" class="contenedor-modos-binder"></div>
 
-        <div id="grid-binder" class="libro-binder-contenedor"></div>
+        <section class="pokeball-form" aria-labelledby="titulo-form">
+            <div class="form-cab"><h2 id="titulo-form">Añadir una nueva carta</h2></div>
+            <form id="formulario-carta" class="form-cuerpo" autocomplete="off">
+                <label class="campo">Nombre
+                    <input type="text" id="form-nombre" placeholder="Ej: Pikachu" required>
+                </label>
 
-        <div class="paginacion-binder">
-            <button id="btn-pagina-anterior" class="btn-pag-nav">Páginas Ant.</button>
-            <span id="info-pagina" class="info-pag-texto">1 - 2</span>
-            <button id="btn-pagina-siguiente" class="btn-pag-nav">Páginas Sig.</button>
+                <label class="campo">Link de la imagen <span class="suave">(opcional)</span>
+                    <input type="url" id="form-imagen" placeholder="https://…/carta.png">
+                </label>
+                <div id="vista-previa" class="vista-previa" hidden>
+                    <img id="vista-previa-img" alt="Vista previa de la carta">
+                </div>
+
+                <label class="campo">Set
+                    <select id="form-set-select" required></select>
+                </label>
+                <label class="campo" id="campo-set-nuevo" hidden>Nombre del nuevo set
+                    <input type="text" id="form-set-nuevo" placeholder="Ej: Obsidian Flames">
+                </label>
+
+                <div class="fila-2">
+                    <label class="campo">Número
+                        <input type="number" id="form-numero" min="0" placeholder="Ej: 25" required>
+                    </label>
+                    <label class="campo">Notas <span class="suave">(opcional)</span>
+                        <input type="text" id="form-nota" placeholder="Ej: Reverse holo">
+                    </label>
+                </div>
+
+                <div class="fila-botones">
+                    <button type="submit" id="btn-submit" class="btn btn-primario">Agregar a la lista</button>
+                    <button type="button" id="btn-cancelar-edicion" class="btn" data-accion="cancelar-edicion" hidden>Cancelar</button>
+                </div>
+
+                <details class="masivo">
+                    <summary>Añadir varias cartas de golpe</summary>
+                    <p class="suave">Se añaden al set elegido arriba. Una carta por línea:
+                        <code>25 Pikachu</code> o <code>Pikachu, 25</code>. Sin imagen, se muestra un marcador (puedes añadirla luego con «Editar»).</p>
+                    <label class="sr-only" for="form-masivo">Lista de cartas</label>
+                    <textarea id="form-masivo" rows="5" placeholder="25 Pikachu&#10;26 Raichu&#10;Eevee, 133"></textarea>
+                    <button type="button" class="btn" data-accion="añadir-masivo">Añadir todas</button>
+                </details>
+            </form>
+        </section>
+
+        <div class="datos" role="group" aria-label="Copia de seguridad">
+            <button type="button" class="btn" data-accion="exportar">Guardar lista (exportar)</button>
+            <button type="button" class="btn" data-accion="importar">Cargar lista (importar)</button>
+            <button type="button" class="btn btn-peligro" data-accion="limpiar">Limpiar todo</button>
+            <input type="file" id="archivo-importar" accept=".json,.txt,application/json,text/plain" hidden>
         </div>
+
+        <div class="zona-coleccion">
+            <div class="barra-filtros" role="search">
+                <label class="sr-only" for="filtro-texto">Buscar carta</label>
+                <input type="search" id="filtro-texto" placeholder="Buscar por nombre, set o número…">
+                <label class="sr-only" for="filtro-set">Filtrar por set</label>
+                <select id="filtro-set"></select>
+                <div class="segmentado pestañas" role="group" aria-label="Qué cartas ver">
+                    <button type="button" data-accion="estado" data-valor="pendientes">Lista de deseos <span class="n" data-n="pendientes"></span></button>
+                    <button type="button" data-accion="estado" data-valor="obtenidas">Cartas obtenidas <span class="n" data-n="obtenidas"></span></button>
+                </div>
+                <label class="sr-only" for="filtro-orden">Ordenar</label>
+                <select id="filtro-orden">
+                    <option value="set">Por set y número</option>
+                    <option value="nombre">Por nombre (A-Z)</option>
+                    <option value="numero">Por número</option>
+                </select>
+            </div>
+            <p id="contador-resultados" class="suave contador" aria-live="polite"></p>
+
+            <section id="coleccion" class="coleccion" aria-label="Colección"></section>
+        </div>
+
+        <section id="seccion-binder" class="seccion-binder" aria-labelledby="titulo-binder">
+            <div class="binder-cab">
+                <h2 id="titulo-binder" class="gran-titulo">Binder de cartas</h2>
+                <span id="binder-cont" class="suave"></span>
+            </div>
+
+            <div class="binder-barra">
+                <div class="segmentado" role="group" aria-label="Modo del binder">
+                    <button type="button" id="btn-modo-vista" data-accion="modo-vista">Vista</button>
+                    <button type="button" id="btn-modo-edicion" data-accion="modo-edicion">Edición</button>
+                </div>
+                <label class="campo-inline">Huecos por página
+                    <select id="sel-huecos">
+                        <option value="4">4 (2×2)</option>
+                        <option value="9">9 (3×3)</option>
+                        <option value="12">12 (4×3)</option>
+                    </select>
+                </label>
+                <div class="solo-edicion grupo-acciones">
+                    <button type="button" class="btn" data-accion="autocolocar-obtenidas">Autocolocar obtenidas</button>
+                    <button type="button" class="btn" data-accion="autocolocar-todas">Autocolocar todas</button>
+                    <button type="button" class="btn btn-peligro" data-accion="vaciar-binder">Vaciar binder</button>
+                </div>
+            </div>
+            <p class="suave ayuda-binder solo-edicion">Arrastra una carta a un hueco, o pulsa un hueco vacío para elegirla de una lista. Pulsa una carta colocada para moverla.</p>
+
+            <div id="libro" class="libro"></div>
+
+            <nav class="paginacion" aria-label="Páginas del binder">
+                <button type="button" id="btn-pagina-anterior" class="btn" data-accion="pag-ant">Anterior</button>
+                <span id="info-pagina" class="info-pag" aria-live="polite"></span>
+                <button type="button" id="btn-pagina-siguiente" class="btn" data-accion="pag-sig">Siguiente</button>
+            </nav>
+            <form id="form-ir" class="ir-pagina">
+                <label class="campo-inline">Ir a la página
+                    <input type="number" id="ir-pagina" min="1" value="1">
+                </label>
+                <button type="submit" class="btn">Ir</button>
+                <span class="separador"></span>
+                <button type="button" class="btn solo-edicion" data-accion="add-hoja">Añadir hoja</button>
+                <button type="button" class="btn solo-edicion" data-accion="quitar-hoja">Quitar última hoja</button>
+            </form>
+        </section>
+    </main>
+
+    <div id="barra-seleccion" class="barra-seleccion" hidden>
+        <span id="texto-seleccion"></span>
+        <button type="button" class="btn" data-accion="cancelar-seleccion">Cancelar</button>
     </div>
 
-    <div id="modal-carta" class="modal-poke">
-        <span class="modal-cerrar">&times;</span>
-        <img class="modal-contenido" id="img-ampliada" alt="Carta ampliada">
-        <div id="modal-subtitulo"></div>
-    </div>
+    <dialog id="dlg-zoom" class="dlg dlg-zoom" aria-label="Carta ampliada">
+        <button type="button" class="btn-icono dlg-cerrar" data-accion="cerrar-dialogo" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="zoom-cuerpo">
+            <button type="button" class="btn-icono zoom-nav" id="zoom-ant" data-accion="zoom-ant" aria-label="Carta anterior">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div id="zoom-visual" class="visual visual-zoom"></div>
+            <button type="button" class="btn-icono zoom-nav" id="zoom-sig" data-accion="zoom-sig" aria-label="Carta siguiente">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+        <div id="zoom-pie" class="zoom-pie"></div>
+    </dialog>
 
-    <script src="script.js"></script>
+    <dialog id="dlg-selector" class="dlg dlg-selector" aria-label="Elegir carta para el hueco">
+        <button type="button" class="btn-icono dlg-cerrar" data-accion="cerrar-dialogo" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <h2 id="selector-titulo">Elegir carta</h2>
+        <input type="search" id="selector-buscar" placeholder="Buscar carta sin colocar…" aria-label="Buscar carta sin colocar">
+        <div id="selector-lista" class="selector-lista"></div>
+    </dialog>
+
+    <div id="avisos" class="avisos" aria-live="polite"></div>
 </body>
 </html>
