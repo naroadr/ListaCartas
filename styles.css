@@ -217,6 +217,81 @@ p {
     color: white !important;
     box-shadow: 0 3px 0px #bc1015;
 }
+.buscador-api {
+    padding: 20px 25px 0 25px;
+    position: relative;
+    z-index: 4;
+}
+
+#buscador-api {
+    width: 85%;
+    background-color: #1e1e1e;
+    border: 2px solid #444;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+#buscador-api:focus {
+    border-color: #ffcb05;
+    box-shadow: 0 0 10px rgba(255, 203, 5, 0.5);
+}
+
+#resultados-api {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: 12px;
+    background: #1e1e1e;
+    border-radius: 10px;
+}
+
+#resultados-api:empty { 
+    display: none; 
+}
+
+.resultado-api {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    font-size: 0.7rem;
+    color: #ddd;
+}
+
+.resultado-api img { 
+    width: 100%; 
+    border-radius: 6px; 
+}
+.resultado-api span { 
+    color: #888; 
+}
+
+.resultado-api button {
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.resultado-api button:disabled { 
+    background: #555; 
+    cursor: default; 
+}
+
+.api-mensaje { 
+    grid-column: 1 / -1; 
+    color: #aaa; padding: 10px; 
+}
 
 /* ========================
    ESTILOS DE LOS BLOQUES

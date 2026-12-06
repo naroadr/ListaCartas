@@ -165,6 +165,89 @@ window.eliminarCarta = function(numeroCarta, nombreSet) {
         }
     }
 }
+// ==========================================
+// BUSCADOR DE CARTAS (API pokemontcg.io)
+// ==========================================
+const inputBuscador = document.getElementById('buscador-api');
+const cajaResultados = document.getElementById('resultados-api');
+let resultadosApi = [];
+let temporizadorBusqueda;
+
+if (inputBuscador) {
+    inputBuscador.addEventListener('input', () => {
+        clearTimeout(temporizadorBusqueda);
+        const texto = inputBuscador.value.trim();
+        if (texto.length < 3) {
+            cajaResultados.innerHTML = '';
+            return;
+        }
+        // Espera 400ms tras dejar de escribir para no saturar la API
+        temporizadorBusqueda = setTimeout(() => buscarCartasApi(texto), 400);
+    });
+}
+
+async function buscarCartasApi(texto) {
+    cajaResultados.innerHTML = '<p class="api-mensaje">Buscando...</p>';
+    try {
+        const q = encodeURIComponent(`name:"${texto}*"`);
+        const url = `https://api.pokemontcg.io/v2/cards?q=${q}&pageSize=24&orderBy=-set.releaseDate&select=id,name,number,set,images`;
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) throw new Error('Error ' + respuesta.status);
+        const json = await respuesta.json();
+        resultadosApi = json.data;
+        pintarResultadosApi();
+    } catch (error) {
+        cajaResultados.innerHTML = '<p class="api-mensaje">No se pudo conectar con la API. Inténtalo de nuevo o añade la carta a mano.</p>';
+    }
+}
+
+function pintarResultadosApi() {
+    if (resultadosApi.length === 0) {
+        cajaResultados.innerHTML = '<p class="api-mensaje">Sin resultados.</p>';
+        return;
+    }
+    cajaResultados.innerHTML = resultadosApi.map((c, i) => `
+        <div class="resultado-api">
+            <img src="${c.images.small}" alt="${c.name}" loading="lazy">
+            <strong>${c.name}</strong>
+            <span>${c.set.name} · Nº ${c.number}</span>
+            <button type="button" onclick="anadirDesdeApi(${i}, this)">➕ Añadir</button>
+        </div>
+    `).join('');
+}
+
+window.anadirDesdeApi = function(indice, boton) {
+    const c = resultadosApi[indice];
+    // Algunas cartas tienen números tipo "TG05" o "SWSH001": nos quedamos con los dígitos
+    const numero = parseInt(String(c.number).replace(/\D/g, '')) || 0;
+
+    const datosCarta = {
+        nombre: c.name,
+        imagen: c.images.large,
+        set: c.set.name,
+        numero: numero,
+        obtenida: false
+    };
+
+    const duplicada = misCartasDeseadas.some(x =>
+        x.nombre.toLowerCase() === datosCarta.nombre.toLowerCase() &&
+        x.numero === datosCarta.numero &&
+        x.set.toLowerCase() === datosCarta.set.toLowerCase()
+    );
+
+    if (duplicada) {
+        boton.textContent = 'Ya la tienes en la lista';
+        boton.disabled = true;
+        return;
+    }
+
+    misCartasDeseadas.push(datosCarta);
+    guardarEnMemoria();
+    cargarWishlist();
+    actualizarDesplegableSets();
+    boton.textContent = '✔ Añadida';
+    boton.disabled = true;
+};
 
 // ==========================================
 // IMPORTAR / EXPORTAR
